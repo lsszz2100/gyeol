@@ -108,12 +108,21 @@ DETECT_JS = r"""
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    shots = "--shots" in sys.argv
+    argv = sys.argv[1:]
+    shots = "--shots" in argv
     only = None
-    for a in sys.argv[1:]:
-        if a.startswith("--style="):
-            only = set(a.split("=", 1)[1].split(","))
+    args = []
+    i = 0
+    while i < len(argv):                      # --style=a,b 와 --style a,b 둘 다 받는다
+        a = argv[i]
+        if a.startswith("--style"):
+            val = a.split("=", 1)[1] if "=" in a else (argv[i + 1] if i + 1 < len(argv) else "")
+            only = set(v for v in val.split(",") if v)
+            i += 1 if "=" in a else 2
+            continue
+        if not a.startswith("--"):
+            args.append(a)
+        i += 1
     deck_ids = [int(a) for a in args] or [0, 1]
     hist = json.loads((ROOT / "data" / "history.json").read_text(encoding="utf-8"))
     extra = ROOT / "tools" / "qa_stress.html"

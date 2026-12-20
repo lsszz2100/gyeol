@@ -731,14 +731,20 @@ class KDesignHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
-        content_len = int(self.headers.get("Content-Length", 0))
         if not self._origin_ok() or not self._token_ok() or "application/json" not in self.headers.get("Content-Type", ""):
             self.close_connection = True
             return self._deny()
-        if content_len > MAX_BODY:
+        lengths = self.headers.get_all("Content-Length", ["0"])
+        raw_length = lengths[0].strip(" \t")
+        if len(lengths) != 1 or not raw_length.isascii() or not raw_length.isdigit():
+            self.close_connection = True
+            return self._send_json(400, {"ok": False, "message": "Content-Length가 올바르지 않습니다."})
+        digits = raw_length.lstrip("0") or "0"
+        if len(digits) > len(str(MAX_BODY)) or int(digits) > MAX_BODY:
             self.close_connection = True
             self._send_json(413, {"ok": False, "message": "보낸 내용이 너무 큽니다."})
             return
+        content_len = int(digits)
         body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
         try:
             req_data = json.loads(body)

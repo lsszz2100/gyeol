@@ -15,11 +15,15 @@ class BlockedURL(Exception):
 
 
 def check_url(url: str) -> str:
-    u = urllib.parse.urlparse(url or "")
+    try:
+        u = urllib.parse.urlparse(url or "")
+        port = u.port
+    except ValueError as exc:
+        raise BlockedURL("주소 형식이 올바르지 않습니다.") from exc
     if u.scheme not in ("http", "https") or not u.hostname:
         raise BlockedURL("http/https 주소만 쓸 수 있습니다.")
     try:
-        infos = socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80), type=socket.SOCK_STREAM)
+        infos = socket.getaddrinfo(u.hostname, port or (443 if u.scheme == "https" else 80), type=socket.SOCK_STREAM)
     except OSError:
         raise BlockedURL("주소를 찾을 수 없습니다.")
     for info in infos:

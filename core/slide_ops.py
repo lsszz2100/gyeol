@@ -38,7 +38,7 @@ def set_notes(sec: str, text: str) -> str:
     if not text:
         return sec
     body = _html.escape(text).replace("\n", "<br>")
-    return re.sub(r"</section>\s*$", f"  <aside class=\"notes\">{body}</aside>\n</section>", sec.rstrip())
+    return re.sub(r"</section>\s*$", lambda _: f"  <aside class=\"notes\">{body}</aside>\n</section>", sec.rstrip())
 
 
 def title_of(sec: str) -> str:

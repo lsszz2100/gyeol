@@ -54,6 +54,8 @@ Type a topic or drop in your files, and get a researched, designed deck with a s
 
 Changes save automatically about a second after you stop. `Ctrl` + `Z` undoes them.
 
+Use **Find and replace** (`Ctrl/Cmd + F`) across all slides, optionally including speaker notes. Undo restores all replacements in one step.
+
 ### 2 · Pictures
 
 <img src="docs/images/02_edit_photo.png" alt="Selecting a photo on a slide">

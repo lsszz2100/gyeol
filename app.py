@@ -37,7 +37,7 @@ import desktop
 import config as config_mod
 from core import cli_llm
 CLI_PROVIDERS = tuple(cli_llm.PROVIDERS)
-from core import exporter, save_dialog, slide_ops, media, licensing, updater, sources
+from core import find_replace, exporter, save_dialog, slide_ops, media, licensing, updater, sources
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("kdesign.server")
@@ -227,6 +227,41 @@ def _media_api(path: str, req: dict) -> dict:
     return {"ok": False, "message": "알 수 없는 요청입니다."}
 
 
+def _save_slides(slides, idx):
+    UNDO.append((ACTIVE_PROJECT.get("slides_html", ""), idx))
+    del UNDO[:-UNDO_MAX]
+    ACTIVE_PROJECT["slides_html"] = slide_ops.join_slides(slides)
+    ACTIVE_PROJECT["updated_at"] = datetime.now().isoformat()
+    _persist_active()
+
+
+def _find_replace(req):
+    try:
+        if not isinstance(req, dict) or req.get("action", "find") not in ("find", "replace"):
+            raise ValueError("잘못된 찾기 요청입니다.")
+        notes, case = req.get("notes", False), req.get("case_sensitive", False)
+        if not isinstance(notes, bool) or not isinstance(case, bool):
+            raise ValueError("잘못된 찾기 요청입니다.")
+        slides = slide_ops.split_slides(ACTIVE_PROJECT.get("slides_html", ""))
+        query = req.get("query")
+        if req.get("action", "find") == "find":
+            stats = find_replace.find_slides(slides, query, notes, case)
+            if not stats["total"]:
+                stats["message"] = "찾는 내용이 없습니다."
+            return {"ok": True, **stats}
+        new, stats = find_replace.replace_slides(slides, query, req.get("replacement", ""), notes, case)
+        if new == slides:
+            return {"ok": True, **stats, "changed": 0}
+        idx = req.get("idx", 0)
+        _save_slides(new, idx if type(idx) is int and 0 <= idx < len(slides) else 0)
+        return {"ok": True, **stats, "changed": stats["total"], "project": ACTIVE_PROJECT}
+    except ValueError as exc:
+        return {"ok": False, "message": str(exc)}
+    except Exception:
+        logger.exception("찾기·바꾸기 오류")
+        return {"ok": False, "message": "찾기·바꾸기에 실패했습니다."}
+
+
 def _slide_op(req: dict) -> dict:
     """op: replace | notes | delete | duplicate | move | ai_edit | ai_insert | undo"""
     op = req.get("op")
@@ -317,11 +352,7 @@ def _slide_op(req: dict) -> dict:
     if op in ("delete", "duplicate", "move", "ai_edit", "ai_insert"):
         from ai_engine import _toc_slide
         slides = slide_ops.refresh_toc(slides, _toc_slide)
-    UNDO.append((ACTIVE_PROJECT.get("slides_html", ""), idx))
-    del UNDO[:-UNDO_MAX]
-    ACTIVE_PROJECT["slides_html"] = slide_ops.join_slides(slides)
-    ACTIVE_PROJECT["updated_at"] = datetime.now().isoformat()
-    _persist_active()
+    _save_slides(slides, idx)
     return {"ok": True, "project": ACTIVE_PROJECT, "idx": new_idx, "message": msg, "can_undo": True, "reply": reply}
 
 
@@ -1014,9 +1045,9 @@ class KDesignHandler(BaseHTTPRequestHandler):
             return
 
         # 1-2. 슬라이드 한 장 편집 (/api/slide_op)
-        if path == "/api/slide_op":
+        if path in ("/api/slide_op", "/api/find_replace"):
             with PHOTO_LOCK:  # 뒤에서 사진을 넣는 작업과 동시에 고치지 않게
-                res = _slide_op(req_data)
+                res = _slide_op(req_data) if path == "/api/slide_op" else _find_replace(req_data)
             self._send_json(200, res)
             return
 

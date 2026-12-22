@@ -66,7 +66,7 @@
     .stage-toolbar > .btn, .stage-toolbar .menu-wrap > .btn { flex: none; }
     .center { container-type: inline-size; }
     @container (max-width: 1080px) { .stage-toolbar { gap: 4px; } .stage-toolbar .btn { padding: 6px 9px; font-size: 12.5px; gap: 4px; } .stage-toolbar .tb-sep { margin: 0 2px; } }
-    @container (max-width: 900px) { .stage-toolbar #btn-notes .lb, .stage-toolbar #btn-overview .lb, .stage-toolbar #btn-presenter .lb, .stage-toolbar #btn-fullscreen .lb, .stage-toolbar #btn-undo .lb { display: none; } }
+    @container (max-width: 900px) { .stage-toolbar #btn-notes .lb, .stage-toolbar #btn-overview .lb, .stage-toolbar #btn-presenter .lb, .stage-toolbar #btn-fullscreen .lb, .stage-toolbar #btn-find .lb, .stage-toolbar #btn-undo .lb { display: none; } }
     @container (max-width: 680px) { .stage-toolbar .btn .lb { display: none; } .stage-toolbar .nav-group .count { min-width: 48px; padding: 0 6px; } }
     .nav-group { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
     .nav-group button { border: 0; background: transparent; padding: 7px 11px; font-weight: 700; }
@@ -261,6 +261,10 @@
     .notes-pane p:empty::before { content: "대본이 없습니다. 클릭해서 작성하세요."; color: var(--ink-3); }
     .notes-pane h5 small { font-weight: 500; color: var(--ink-3); margin-left: 6px; }
     .ai-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; width: min(620px, calc(100% - 56px)); background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 20px 50px rgba(20,16,40,.18); padding: 14px 16px; display: none; z-index: 45; flex-direction: column; gap: 10px; }
+    #find-pop { width: min(400px, calc(100% - 56px)); max-height: 70vh; overflow: auto; font-size: 13px; }
+    #find-pop input[type=text] { padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; }
+    #find-pop > div { display: flex; gap: 6px; flex-wrap: wrap; }
+    #find-result > div { width: 100%; }
     .ai-pop.open { display: flex; }
     .adv-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; width: min(680px, calc(100% - 40px)); max-height: 70vh; overflow: auto; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 20px 50px rgba(20,16,40,.18); padding: 14px 16px; display: none; z-index: 46; }
     .adv-pop.open { display: block; }
@@ -405,6 +409,21 @@
             <button data-t="shape"><span class="ic">◼</span><span><b>도형</b><small>사각형·원·화살표·선</small></span></button>
             <button data-t="file"><span class="ic">📁</span><span><b>내 사진·그림 올리기</b><small>PC에 있는 파일</small></span></button>
           </div>
+        </div>
+        <button class="btn" id="btn-find" aria-controls="find-pop" aria-expanded="false" title="찾기·바꾸기">🔎<span class="lb">찾기·바꾸기</span></button>
+        <div class="ai-pop" id="find-pop">
+          <input type="text" id="find-query" placeholder="찾을 내용" aria-label="찾을 내용">
+          <input type="text" id="find-replace" placeholder="바꿀 내용" aria-label="바꿀 내용">
+          <div>
+            <label><input type="checkbox" id="find-notes"> 발표 대본도 바꾸기</label>
+            <label><input type="checkbox" id="find-case"> 대소문자 구분</label>
+          </div>
+          <div>
+            <button class="btn" id="btn-find-run">찾기</button>
+            <button class="btn" id="btn-find-replace">모두 바꾸기</button>
+            <button class="btn" id="btn-find-close">닫기</button>
+          </div>
+          <div id="find-result" role="status"></div>
         </div>
         <button class="btn" id="btn-undo" title="되돌리기 (Ctrl+Z)" disabled>↶<span class="lb">되돌리기</span></button>
         <span class="tb-sep"></span>

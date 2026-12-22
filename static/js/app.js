@@ -400,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function applyProject(p, keepIdx = false) {
+    $("find-result").textContent = "";
     if (editing) stopEditUi();
     state.project = p;
     $("project-title").value = p.title || "";
@@ -437,6 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("keydown", (e) => {
+    if (findShortcut(e)) { e.stopPropagation(); return; }
     const tag = (document.activeElement && document.activeElement.tagName) || "";
     const inField = /INPUT|TEXTAREA|SELECT/.test(tag) || (document.activeElement && document.activeElement.isContentEditable);
     if (!inField && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); return; }
@@ -786,7 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!exportMenu.contains(e.target)) exportMenu.classList.remove("open");
     if (!$("opts-pop").contains(e.target) && e.target !== $("btn-opts")) $("opts-pop").classList.remove("open");
   });
-  const FMT_LABEL = { pptx: "편집 가능한 파워포인트", pptx_img: "파워포인트(이미지)", pdf: "PDF", html: "HTML", png: "이미지 묶음" };
+  const FMT_LABEL = { pptx: "편집 가능한 파워포인트", pptx_img: "파워포인트(이미지)", pdf: "PDF", html: "HTML", png: "이미지 묶음", md: "Markdown", txt: "TXT", mp4: "MP4" };
   exportMenu.querySelectorAll("button").forEach((b) => b.onclick = async () => {
     exportMenu.classList.remove("open");
     const fmt = b.dataset.fmt;
@@ -1006,12 +1008,88 @@ document.addEventListener("DOMContentLoaded", () => {
   function undo() { if (!$("btn-undo").disabled) slideOp("undo", {}); }
   $("btn-undo").onclick = undo;
 
+  let notesSave;
+  const findPop = $("find-pop");
+  function closeFind() {
+    findPop.classList.remove("open");
+    $("btn-find").setAttribute("aria-expanded", "false");
+  }
+  function openFind() {
+    $("ai-pop").classList.remove("open");
+    findPop.classList.add("open");
+    $("btn-find").setAttribute("aria-expanded", "true");
+    $("find-query").focus();
+    $("find-query").select();
+  }
+  function findShortcut(e) {
+    if (e.isComposing) return false;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      openFind();
+      return true;
+    }
+    if (e.key === "Escape" && findPop.classList.contains("open")) {
+      e.preventDefault();
+      closeFind();
+      $("btn-find").focus();
+      return true;
+    }
+    return false;
+  }
+  $("btn-find").onclick = () => findPop.classList.contains("open") ? closeFind() : openFind();
+  $("btn-find-close").onclick = closeFind;
+  document.addEventListener("click", (e) => {
+    if (!findPop.contains(e.target) && !$("btn-find").contains(e.target)) closeFind();
+  }, true);
+  findPop.addEventListener("input", () => { $("find-result").textContent = ""; });
+  $("find-query").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) $("btn-find-run").click();
+  };
+  $("btn-find-run").onclick = () => runFind("find");
+  $("btn-find-replace").onclick = () => runFind("replace");
+  async function runFind(action) {
+    const out = $("find-result"), query = $("find-query").value;
+    if (!query.trim()) { out.textContent = "찾을 내용을 입력해 주세요."; return; }
+    const body = { action, query, notes: $("find-notes").checked, case_sensitive: $("find-case").checked };
+    if (action === "replace") Object.assign(body, { replacement: $("find-replace").value, idx: state.idx });
+    $("btn-find-run").disabled = $("btn-find-replace").disabled = true;
+    out.textContent = "";
+    try {
+      await notesSave;
+      const res = await api("/api/find_replace", body);
+      if (!res.ok) { out.textContent = res.message; return; }
+      if (!res.total) { out.textContent = "찾는 내용이 없습니다."; return; }
+      if (action === "replace") {
+        if (!res.changed) { out.textContent = "변경된 내용이 없습니다."; return; }
+        applyProject(res.project, true);
+        $("btn-undo").disabled = false;
+        out.textContent = `${res.changed}곳을 바꿨습니다. 되돌리기로 복원할 수 있습니다.`;
+        toast(out.textContent, false, { label: "되돌리기", run: undo });
+        return;
+      }
+      const summary = document.createElement("div");
+      summary.textContent = `${res.slides.length}장에서 ${res.total}곳`;
+      out.append(summary);
+      for (const { idx, count } of res.slides) {
+        const button = document.createElement("button");
+        button.className = "btn";
+        button.textContent = `${idx + 1}장 (${count}곳)`;
+        button.onclick = () => goTo(idx);
+        out.append(button);
+      }
+    } catch (e) {
+      out.textContent = "서버와 통신하지 못했습니다.";
+    } finally {
+      $("btn-find-run").disabled = $("btn-find-replace").disabled = false;
+    }
+  }
+
   // 대본 고치기
   $("notes-text").addEventListener("blur", () => {
     const s = state.slides[state.idx];
     if (!s) return;
     const text = $("notes-text").innerText.trim();
-    if (text !== (s.notes || "").trim()) slideOp("notes", { idx: state.idx, text });
+    if (text !== (s.notes || "").trim()) notesSave = slideOp("notes", { idx: state.idx, text });
   });
   $("notes-text").addEventListener("keydown", (e) => { if (e.key === "Escape") { markActive(); $("notes-text").blur(); } });
 
@@ -1097,6 +1175,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ed.select = select;
     ed.pickText = (el) => { if (el && ed.sel) select(null); pickText(el); renderInspector(); };
     ed.onDown = (e) => {
+      if (findPop.classList.contains("open")) closeFind();
       const o = e.target.closest && e.target.closest("[data-gobj]");
       if (!o) {
         const t = e.target.closest && e.target.closest("[data-ep]");
@@ -1130,6 +1209,7 @@ document.addEventListener("DOMContentLoaded", () => {
       doc.addEventListener("mouseup", up);
     };
     ed.onKey = (e) => {
+      if (findShortcut(e)) { e.stopPropagation(); return; }
       const inText = e.target.closest && e.target.closest("[data-ep]");
       const mod = e.ctrlKey || e.metaKey;
       // 글자를 고치거나 그림을 고른 동안에는 미리보기 자체의 단축키(슬라이드 넘김)를 막는다.

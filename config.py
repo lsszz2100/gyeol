@@ -38,6 +38,7 @@ EDITION = _read_edition()
 IS_RETAIL = EDITION == "retail"
 
 DEFAULT_CONFIG = {
+    "favorite_themes": [],
     "provider": "gemini",
     "gemini_api_key": "",
     "gemini_model": "gemini-3.5-flash",

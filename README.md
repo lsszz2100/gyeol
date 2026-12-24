@@ -13,7 +13,7 @@ Type a topic or drop in your files, and get a researched, designed deck with a s
 [![Themes](https://img.shields.io/badge/themes-216-ff5d8f?style=flat-square)](#-design)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md)
 
 <img src="docs/images/00_hero.png" width="900" alt="GYEOL editor: slide list, live slide, properties panel">
 
@@ -32,6 +32,7 @@ Type a topic or drop in your files, and get a researched, designed deck with a s
 | 💡 **Slide advisor and AI review** | Suggests a better layout for the current slide, and checks the whole deck for overflow and overlap, then fixes it. |
 | 🌐 **Korean and English** | The whole app runs in Korean or English (Settings → Display language), and decks can be written in Korean, English, or Korean with English titles. |
 | 🎨 **216 themes in 22 styles** | Swiss grid, editorial serif, neo-brutalism, glass, blueprint, hanji and more. Each style has its own type, background and decoration. |
+| ⭐ **Favorite themes** | Star up to 60 themes and filter the gallery to show only your favorites. Your list stays on your PC. |
 | 🖼 **Images, icons and shapes** | Free stock photo search, AI images, 200+ icons with Korean search, shapes, or your own pictures. |
 | 📤 **Export anywhere** | Editable PowerPoint, pixel-perfect PowerPoint, PDF, single-file HTML, PNG set, 1080p MP4, and the script as .md or .txt. |
 

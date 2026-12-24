@@ -173,6 +173,10 @@
     ["예) 전기차 충전소 / 회의하는 직장인 / 반도체 공장", "e.g. EV charging station / office meeting / chip factory"], ["어떤 그림이 필요한가요? 예) 햇살이 드는 현대적인 사무실에서 노트북으로 일하는 모습", "What image do you need? e.g. someone working on a laptop in a sunny modern office"],
     ["아이콘 검색 (예: 성장, 사람, 돈, 공장, AI)", "Search icons (e.g. growth, people, money, factory, AI)"],
     // ── 목록·테마·내 자료 ──
+    ["★ 즐겨찾기 {}", "★ Favorites {}"], ["즐겨찾기", "Add to favorites"], ["즐겨찾기에서 빼기", "Remove from favorites"],
+    ["즐겨찾기에 추가했습니다: {}", "Added to favorites: {}"], ["즐겨찾기에서 뺐습니다: {}", "Removed from favorites: {}"],
+    ["즐겨찾기한 테마가 없습니다. 카드의 별을 눌러 모아 보세요.", "No favorites yet. Select the star on a theme card to add it."],
+    ["즐겨찾기를 저장하지 못했습니다.", "Could not save favorites."], ["없는 테마입니다.", "Unknown theme."], ["잘못된 작업입니다.", "Invalid action."],
     ["슬라이드 {}", "Slide {}"], ["{}번 슬라이드를 삭제했습니다.", "Deleted slide {}."], ["{}장", "{} slides"], ["발표자 대본 · {}. {}", "Script · {}. {}"],
     ["발표자 창을 열 수 없습니다. 팝업 차단을 해제해 주세요.", "Could not open the presenter window. Allow pop-ups."], ["'{}' 분위기에는 {}({}) 같은 테마가 어울립니다.", "For a '{}' mood, themes like {} ({}) fit well."],
     ["이 테마로 바꾸기", "Use this theme"], ["전체 {}", "All {}"], ["조건에 맞는 테마가 없습니다.", "No matching themes."], ["{}종", "{}"], ["테마 적용: {} · {}", "Theme applied: {} · {}"],

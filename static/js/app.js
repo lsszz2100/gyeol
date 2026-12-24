@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     idx: 0,
     presetId: "pitch-deck",
     styleFilter: "all",
+    favorites: [],
+    favFilter: false,
     tone: "all",
     search: "",
     opts: {},
@@ -489,12 +491,17 @@ document.addEventListener("DOMContentLoaded", () => {
     state.themes.forEach((t) => { if (!styles.find((s) => s.id === t.style)) styles.push({ id: t.style, label: t.style_label, desc: t.style_desc }); });
     const box = $("style-chips");
     box.innerHTML = "";
-    [{ id: "all", label: `전체 ${state.themes.length}`, desc: "" }, ...styles].forEach((s) => {
-      const c = document.createElement("span");
-      c.className = "chip" + (state.styleFilter === s.id ? " on" : "");
+    const favoriteChip = { id: "favorites", label: `★ 즐겨찾기 ${state.favorites.length}` };
+    [favoriteChip, { id: "all", label: `전체 ${state.themes.length}`, desc: "" }, ...styles].forEach((s) => {
+      const c = document.createElement("button");
+      c.type = "button";
+      const active = (state.favFilter ? favoriteChip.id : state.styleFilter) === s.id;
+      c.className = "chip" + (active ? " on" : "");
+      c.setAttribute("aria-pressed", String(active));
       c.textContent = s.label;
       c.onclick = () => {
-        state.styleFilter = s.id;
+        state.favFilter = s === favoriteChip && !state.favFilter;
+        state.styleFilter = s === favoriteChip ? "all" : s.id;
         const mm = moodOfStyle(s.id);
         $("style-desc").textContent = s.desc ? `${s.label} — ${s.desc}${mm ? ` · 어울리는 분위기: ${MOOD_LABEL[mm]}` : ""}` : "";
         renderStyleChips();
@@ -526,17 +533,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function filteredThemes() {
-    const q = state.search.trim().toLowerCase();
+    const q = (state.search || "").trim().toLowerCase();
     return state.themes.filter((t) =>
-      (state.styleFilter === "all" || t.style === state.styleFilter) &&
+      (state.favFilter ? state.favorites.includes(t.id) : state.styleFilter === "all" || t.style === state.styleFilter) &&
       (state.tone === "all" || (state.tone === "dark") === !!t.dark) &&
-      (!q || `${t.name} ${t.style_label} ${t.category}`.toLowerCase().includes(q)));
+      (!q || `${t.name || ""} ${t.style_label || ""} ${t.category || ""}`.toLowerCase().includes(q)));
+  }
+
+  let favoriteQueue = Promise.resolve();
+  async function toggleFavorite(theme) {
+    try {
+      const result = await api("/api/theme_favorite", { theme: theme.id });
+      if (!result.ok) return toast(result.message, true);
+      state.favorites = result.favorites;
+      renderStyleChips();
+      renderThemeGrid();
+      toast(state.favorites.includes(theme.id)
+        ? `즐겨찾기에 추가했습니다: ${theme.name}`
+        : `즐겨찾기에서 뺐습니다: ${theme.name}`);
+    } catch {
+      toast("즐겨찾기를 저장하지 못했습니다.", true);
+    }
   }
 
   function renderThemeGrid() {
     const grid = $("theme-grid");
     const list = filteredThemes();
-    grid.innerHTML = list.length ? "" : `<div class="empty">조건에 맞는 테마가 없습니다.</div>`;
+    thumbObserver.disconnect();
+    const empty = state.favFilter && !state.favorites.length
+      ? "즐겨찾기한 테마가 없습니다. 카드의 별을 눌러 모아 보세요."
+      : "조건에 맞는 테마가 없습니다.";
+    grid.innerHTML = list.length ? "" : `<div class="empty">${empty}</div>`;
     list.forEach((t) => {
       const card = document.createElement("div");
       card.className = "t-card";
@@ -545,6 +572,19 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="sw"><i style="background:${esc(t.accent)}"></i><i style="background:${esc(t.accent2)}"></i><i style="background:${esc(t.text)}"></i></div>
         </div>
         <div class="t-name">${esc(t.name)}</div><div class="t-style">${esc(t.style_label)}</div>`;
+      const saved = state.favorites.includes(t.id);
+      const star = document.createElement("button");
+      star.type = "button";
+      star.className = saved ? "t-star on" : "t-star";
+      star.textContent = saved ? "★" : "☆";
+      star.title = saved ? "즐겨찾기에서 빼기" : "즐겨찾기";
+      star.setAttribute("aria-label", star.title);
+      star.setAttribute("aria-pressed", String(saved));
+      star.onclick = (event) => {
+        event.stopPropagation();
+        favoriteQueue = favoriteQueue.then(() => toggleFavorite(t));
+      };
+      card.appendChild(star);
       card.onclick = () => updateStyle({ theme: t.id });
       grid.appendChild(card);
       thumbObserver.observe(card.querySelector(".t-thumb"));
@@ -2058,6 +2098,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       bindOpts();
       state.themes = th.themes || [];
+      state.favorites = th.favorites || [];
       state.moodStyles = th.mood_styles || {};
       state.fonts = fo.fonts || [];
       $("font-select").innerHTML = state.fonts.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");

@@ -35,7 +35,7 @@ from ai_engine import resolve_opts, mood_styles, generate_presentation_slides, r
 from core import guide as guide_mod
 import desktop
 import config as config_mod
-from core import cli_llm
+from core import cli_llm, theme_favorites
 CLI_PROVIDERS = tuple(cli_llm.PROVIDERS)
 from core import find_replace, exporter, save_dialog, slide_ops, media, licensing, updater, sources
 
@@ -516,6 +516,15 @@ def _theme_preview_html(theme: str, font: str) -> str:
         _THEME_PREVIEW_CACHE[key] = hit
     return hit
 
+_FAVORITES_LOCK = threading.Lock()
+
+
+def favorite_themes(cfg=None) -> list[str]:
+    if cfg is None:
+        cfg = load_config()
+    return theme_favorites.normalize(cfg.get("favorite_themes"), THEME_IDS)
+
+
 class KDesignHandler(BaseHTTPRequestHandler):
     def _cookie_token(self) -> str:
         c = SimpleCookie()
@@ -732,7 +741,7 @@ class KDesignHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/themes":
-            self._send_json(200, {"themes": AVAILABLE_THEMES, "mood_styles": mood_styles()})
+            self._send_json(200, {"themes": AVAILABLE_THEMES, "mood_styles": mood_styles(), "favorites": favorite_themes()})
             return
 
         if path == "/api/fonts":
@@ -1076,6 +1085,23 @@ class KDesignHandler(BaseHTTPRequestHandler):
         if path in ("/api/media_upload", "/api/photo_search", "/api/media_fetch", "/api/ai_image"):
             self._send_json(200, _media_api(path, req_data))
             return
+
+        if path == "/api/theme_favorite":
+            theme = req_data.get("theme") if isinstance(req_data, dict) else None
+            if not isinstance(theme, str) or theme not in THEME_IDS:
+                return self._send_json(200, {"ok": False, "message": "없는 테마입니다."})
+            action = req_data.get("action", "toggle")
+            if action not in ("toggle", "add", "remove"):
+                return self._send_json(200, {"ok": False, "message": "잘못된 작업입니다."})
+            with _FAVORITES_LOCK:
+                cfg = load_config()
+                favorites = favorite_themes(cfg)
+                present = theme_favorites.is_favorite(favorites, theme)
+                if action == "toggle" or (action == "add") != present:
+                    favorites = theme_favorites.toggle(favorites, theme, THEME_IDS)
+                cfg["favorite_themes"] = favorites
+                save_config(cfg)
+            return self._send_json(200, {"ok": True, "favorites": favorites})
 
         # 2. 테마 및 폰트 즉시 변경 반영 (/api/update_style)
         if path == "/api/update_style":

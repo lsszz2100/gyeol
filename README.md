@@ -12,6 +12,7 @@ Type a topic or drop in your files, and get a researched, designed deck with a s
 [![Python](https://img.shields.io/badge/python-3.12-3776ab?style=flat-square)](#run-from-source)
 [![Themes](https://img.shields.io/badge/themes-216-ff5d8f?style=flat-square)](#-design)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/gyeol?style=social)](https://github.com/lsszz2100/gyeol/stargazers) [![GitHub forks](https://img.shields.io/github/forks/lsszz2100/gyeol?style=social)](https://github.com/lsszz2100/gyeol/forks)
 
 **English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md)
 
@@ -180,3 +181,7 @@ Bundled fonts, icons and libraries keep their own licenses. See [`static/THIRD_P
 ## 📄 Notices
 
 Features can behave differently depending on your environment and the AI service you connect.
+
+---
+
+⭐ If GYEOL helps your decks, please **[star the repository](https://github.com/lsszz2100/gyeol/stargazers)**. Bugs and ideas are welcome in [Issues](https://github.com/lsszz2100/gyeol/issues).

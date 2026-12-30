@@ -66,7 +66,7 @@
     .stage-toolbar > .btn, .stage-toolbar .menu-wrap > .btn { flex: none; }
     .center { container-type: inline-size; }
     @container (max-width: 1080px) { .stage-toolbar { gap: 4px; } .stage-toolbar .btn { padding: 6px 9px; font-size: 12.5px; gap: 4px; } .stage-toolbar .tb-sep { margin: 0 2px; } }
-    @container (max-width: 900px) { .stage-toolbar #btn-notes .lb, .stage-toolbar #btn-overview .lb, .stage-toolbar #btn-presenter .lb, .stage-toolbar #btn-fullscreen .lb, .stage-toolbar #btn-find .lb, .stage-toolbar #btn-undo .lb { display: none; } }
+    @container (max-width: 900px) { .stage-toolbar #btn-notes .lb, .stage-toolbar #btn-overview .lb, .stage-toolbar #btn-present-time .lb, .stage-toolbar #btn-presenter .lb, .stage-toolbar #btn-fullscreen .lb, .stage-toolbar #btn-find .lb, .stage-toolbar #btn-undo .lb { display: none; } }
     @container (max-width: 680px) { .stage-toolbar .btn .lb { display: none; } .stage-toolbar .nav-group .count { min-width: 48px; padding: 0 6px; } }
     .nav-group { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
     .nav-group button { border: 0; background: transparent; padding: 7px 11px; font-weight: 700; }
@@ -264,6 +264,16 @@
     .notes-pane p:empty::before { content: "대본이 없습니다. 클릭해서 작성하세요."; color: var(--ink-3); }
     .notes-pane h5 small { font-weight: 500; color: var(--ink-3); margin-left: 6px; }
     .ai-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; width: min(620px, calc(100% - 56px)); background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 20px 50px rgba(20,16,40,.18); padding: 14px 16px; display: none; z-index: 45; flex-direction: column; gap: 10px; }
+    #present-pop { width: min(420px, calc(100% - 40px)); max-height: 70vh; overflow: auto; font-size: 13px; }
+    #present-pop .pt-head, #present-pop label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    #pt-total { font-size: 28px; font-weight: 700; color: var(--brand); }
+    #pt-verdict { font-weight: 600; }
+    #pt-msg:empty { display: none; }
+    #pt-list { max-height: 32vh; overflow: auto; flex: none; }
+    #pt-list button { display: grid; grid-template-columns: auto 1fr auto; gap: 5px 10px; width: 100%; padding: 8px; background: transparent; border: 0; text-align: left; font: inherit; cursor: pointer; }
+    #pt-list button:hover { background: var(--brand-soft); }
+    #pt-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #pt-list i { grid-column: 1 / -1; height: 4px; background: var(--brand); border-radius: 4px; }
     #find-pop { width: min(400px, calc(100% - 56px)); max-height: 70vh; overflow: auto; font-size: 13px; }
     #find-pop input[type=text] { padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; }
     #find-pop > div { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -446,6 +456,19 @@
           </div>
         </div>
         <button class="btn on" id="btn-notes" title="이 슬라이드의 발표 대본 보기">🗒<span class="lb">발표자 대본</span></button>
+        <button class="btn" id="btn-present-time" aria-controls="present-pop" aria-expanded="false" aria-label="발표 시간" title="예상 발표 시간과 장별 배분 (목표 시간과 비교)">⏱<span class="lb">발표 시간</span></button>
+        <div class="ai-pop" id="present-pop" role="region" aria-labelledby="pt-heading">
+          <div class="pt-head"><strong id="pt-heading">⏱ 예상 발표 시간</strong><button class="btn" id="pt-close" aria-label="닫기">×</button></div>
+          <label for="pt-target">목표 시간
+            <select id="pt-target">
+              <option value="5">5분</option><option value="10" selected>10분</option>
+              <option value="15">15분</option><option value="20">20분</option><option value="30">30분</option>
+            </select>
+          </label>
+          <div aria-live="polite"><div id="pt-total"></div><div id="pt-verdict"></div><div id="pt-advice"></div></div>
+          <div id="pt-msg" role="status"></div>
+          <div id="pt-list" data-noi18n></div>
+        </div>
         <button class="btn" id="btn-overview" title="모든 슬라이드를 한눈에 (O)">▦<span class="lb">전체 개요</span></button>
         <button class="btn" id="btn-presenter" title="대본·타이머·다음 슬라이드가 있는 발표자 창 (S)">🎤<span class="lb">발표자 모드</span></button>
         <button class="btn" id="btn-fullscreen" title="전체화면 (F)">⛶<span class="lb">전체화면</span></button>

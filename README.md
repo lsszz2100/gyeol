@@ -34,6 +34,7 @@ Type a topic or drop in your files, and get a researched, designed deck with a s
 | 🌐 **Korean and English** | The whole app runs in Korean or English (Settings → Display language), and decks can be written in Korean, English, or Korean with English titles. |
 | 🎨 **216 themes in 22 styles** | Swiss grid, editorial serif, neo-brutalism, glass, blueprint, hanji and more. Each style has its own type, background and decoration. |
 | ⭐ **Favorite themes** | Star up to 60 themes and filter the gallery to show only your favorites. Your list stays on your PC. |
+| ⏱ **Talk-time estimate** | Estimate total and per-slide speaking time from speaker notes and compare the total with your target. |
 | 🖼 **Images, icons and shapes** | Free stock photo search, AI images, 200+ icons with Korean search, shapes, or your own pictures. |
 | 📤 **Export anywhere** | Editable PowerPoint, pixel-perfect PowerPoint, PDF, single-file HTML, PNG set, 1080p MP4, and the script as .md or .txt. |
 

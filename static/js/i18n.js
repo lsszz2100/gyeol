@@ -16,6 +16,18 @@
 
   // [한국어, 영어] — {} 는 숫자·이름 자리(순서대로). 순서가 바뀌면 {0}{1}로 적는다.
   const PAIRS = [
+    ["발표 시간", "Talk time"], ["⏱ 예상 발표 시간", "⏱ Estimated talk time"], ["목표 시간", "Target time"],
+    ["예상 발표 시간과 장별 배분 (목표 시간과 비교)", "Estimate total and per-slide time and compare with your target"],
+    ["{}분 {}초", "{} min {} sec"], ["{}초", "{} sec"], ["{}분", "{} min"],
+    ["목표 {}분에 맞는 분량이에요.", "On track for your {} min target."],
+    ["목표 {}분보다 {} 길어요.", "{1} over your {0} min target."],
+    ["목표 {}분보다 {} 짧아요.", "{1} under your {0} min target."],
+    ["실제로 읽으며 말하는 속도를 확인해 보세요.", "Read aloud to check your pace."],
+    ["대본을 다듬거나 장을 줄여 보세요.", "Try trimming your script or removing slides."],
+    ["핵심 내용에 예시를 더해 보세요.", "Try adding examples to your key points."],
+    ["발표 시간을 계산하고 있어요.", "Estimating talk time…"],
+    ["발표 시간을 계산하지 못했습니다.", "Could not estimate talk time."],
+    ["목표 시간은 1~180분 사이 숫자여야 합니다.", "Enter a target between 1 and 180 minutes."],
     // ── 머리글·메뉴 ──
     ["결 GYEOL · AI 프레젠테이션", "GYEOL · AI Presentation"],
     ["🖼 사진 찾는 중", "🖼 Finding photos"], ["🖼 사진 찾는 중 {}장", "🖼 Finding {} photos"],

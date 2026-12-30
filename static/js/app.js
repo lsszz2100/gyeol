@@ -440,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("keydown", (e) => {
-    if (findShortcut(e)) { e.stopPropagation(); return; }
+    if (panelShortcut(e)) { e.stopPropagation(); return; }
     const tag = (document.activeElement && document.activeElement.tagName) || "";
     const inField = /INPUT|TEXTAREA|SELECT/.test(tag) || (document.activeElement && document.activeElement.isContentEditable);
     if (!inField && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); return; }
@@ -1049,19 +1049,78 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-undo").onclick = undo;
 
   let notesSave;
+  const timePop = $("present-pop"), timeButton = $("btn-present-time");
+  let timeRequest = 0;
+  function closeTime() {
+    timeRequest++;
+    timePop.classList.remove("open");
+    timeButton.setAttribute("aria-expanded", "false");
+  }
+  function timeRow(slide) {
+    const row = document.createElement("button");
+    const title = document.createElement("span"), bar = document.createElement("i");
+    row.textContent = String(slide.idx + 1);
+    title.textContent = slide.title;
+    bar.style.width = (slide.share * 100) + "%";
+    const duration = document.createElement("b");
+    duration.textContent = slide.text;
+    row.append(title, duration, bar);
+    row.onclick = () => { closeTime(); goTo(slide.idx); frame.focus(); };
+    return row;
+  }
+  async function refreshTime() {
+    const request = ++timeRequest;
+    for (const id of ["pt-total", "pt-verdict", "pt-advice", "pt-list"]) $(id).textContent = "";
+    $("pt-msg").textContent = "발표 시간을 계산하고 있어요.";
+    const failure = "발표 시간을 계산하지 못했습니다.";
+    try {
+      const response = await fetch("/api/present_time?target=" + $("pt-target").value);
+      const data = await response.json();
+      if (request !== timeRequest) return;
+      if (!data.ok) { $("pt-msg").textContent = data.message || failure; return; }
+      $("pt-msg").textContent = "";
+      $("pt-total").textContent = data.total_text;
+      $("pt-verdict").textContent = data.verdict_text;
+      $("pt-advice").textContent = data.advice;
+      $("pt-list").replaceChildren(...data.slides.map(timeRow));
+    } catch {
+      if (request === timeRequest) $("pt-msg").textContent = failure;
+    }
+  }
+  timeButton.onclick = () => {
+    if (timePop.classList.contains("open")) return closeTime();
+    closeFind();
+    $("ai-pop").classList.remove("open");
+    timePop.classList.add("open");
+    timeButton.setAttribute("aria-expanded", "true");
+    $("pt-target").focus();
+    refreshTime();
+  };
+  $("pt-target").onchange = refreshTime;
+  $("pt-close").onclick = () => { closeTime(); timeButton.focus(); };
+  document.addEventListener("click", (e) => {
+    if (timePop.classList.contains("open") && !timePop.contains(e.target) && !timeButton.contains(e.target)) closeTime();
+  }, true);
+
   const findPop = $("find-pop");
   function closeFind() {
     findPop.classList.remove("open");
     $("btn-find").setAttribute("aria-expanded", "false");
   }
   function openFind() {
+    closeTime();
     $("ai-pop").classList.remove("open");
     findPop.classList.add("open");
     $("btn-find").setAttribute("aria-expanded", "true");
     $("find-query").focus();
     $("find-query").select();
   }
-  function findShortcut(e) {
+  function panelShortcut(e) {
+    if (!e.isComposing && e.key === "Escape" && timePop.classList.contains("open")) {
+      e.preventDefault();
+      $("pt-close").click();
+      return true;
+    }
     if (e.isComposing) return false;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "f") {
       e.preventDefault();
@@ -1216,6 +1275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ed.pickText = (el) => { if (el && ed.sel) select(null); pickText(el); renderInspector(); };
     ed.onDown = (e) => {
       if (findPop.classList.contains("open")) closeFind();
+      if (timePop.classList.contains("open")) closeTime();
       const o = e.target.closest && e.target.closest("[data-gobj]");
       if (!o) {
         const t = e.target.closest && e.target.closest("[data-ep]");
@@ -1249,7 +1309,7 @@ document.addEventListener("DOMContentLoaded", () => {
       doc.addEventListener("mouseup", up);
     };
     ed.onKey = (e) => {
-      if (findShortcut(e)) { e.stopPropagation(); return; }
+      if (panelShortcut(e)) { e.stopPropagation(); return; }
       const inText = e.target.closest && e.target.closest("[data-ep]");
       const mod = e.ctrlKey || e.metaKey;
       // 글자를 고치거나 그림을 고른 동안에는 미리보기 자체의 단축키(슬라이드 넘김)를 막는다.

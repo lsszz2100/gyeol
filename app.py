@@ -37,7 +37,7 @@ import desktop
 import config as config_mod
 from core import cli_llm, theme_favorites
 CLI_PROVIDERS = tuple(cli_llm.PROVIDERS)
-from core import find_replace, exporter, save_dialog, slide_ops, media, licensing, updater, sources
+from core import find_replace, present_time, exporter, save_dialog, slide_ops, media, licensing, updater, sources
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("kdesign.server")
@@ -739,6 +739,15 @@ class KDesignHandler(BaseHTTPRequestHandler):
         if path == "/api/presets":
             self._send_json(200, {"presets": get_all_presets()})
             return
+
+        if path == "/api/present_time":
+            targets = urllib.parse.parse_qs(parsed.query, keep_blank_values=True).get("target", ["10"])
+            if (len(targets) != 1 or not re.fullmatch(r"[0-9]{1,3}", targets[0])
+                    or not 1 <= int(targets[0]) <= present_time.MAX_TARGET):
+                return self._send_json(400, dict(ok=False, message="목표 시간은 1~180분 사이 숫자여야 합니다."))
+            slides = slide_ops.split_slides(ACTIVE_PROJECT.get("slides_html", ""))
+            res = present_time.analyze(slides, int(targets[0]))
+            return self._send_json(200, dict(ok=True, **res))
 
         if path == "/api/themes":
             self._send_json(200, {"themes": AVAILABLE_THEMES, "mood_styles": mood_styles(), "favorites": favorite_themes()})
